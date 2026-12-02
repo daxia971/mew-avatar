@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>喵头像 mew-avatar — 名字进，猫猫出</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    background: #faf7f2; color: #3a3330; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; padding: 40px 16px;
+  }
+  h1 { font-size: 28px; margin-bottom: 6px; }
+  p.sub { color: #8a817a; margin-bottom: 28px; font-size: 14px; }
+  .input-row { display: flex; gap: 10px; margin-bottom: 28px; width: 100%; max-width: 420px; }
+  input {
+    flex: 1; font-size: 17px; padding: 12px 16px; border: 2px solid #e5ddd2;
+    border-radius: 14px; outline: none; background: #fff;
+  }
+  input:focus { border-color: #f2a0bb; }
+  button {
+    font-size: 15px; padding: 12px 18px; border: none; border-radius: 14px;
+    background: #f2548c; color: #fff; cursor: pointer; white-space: nowrap;
+  }
+  button:hover { background: #d94278; }
+  #stage { width: 260px; height: 260px; margin-bottom: 10px; }
+  #stage svg { width: 100%; height: 100%; border-radius: 28px; box-shadow: 0 10px 30px rgba(60,40,30,.12); }
+  #catname { font-size: 16px; font-weight: 600; margin-bottom: 24px; }
+  h2 { font-size: 15px; color: #8a817a; margin: 10px 0 14px; font-weight: 500; }
+  .wall { display: grid; grid-template-columns: repeat(auto-fill, 92px); gap: 14px; justify-content: center; max-width: 560px; }
+  .wall .cell { text-align: center; cursor: pointer; }
+  .wall svg { width: 84px; height: 84px; border-radius: 14px; transition: transform .15s; }
+  .wall .cell:hover svg { transform: scale(1.1); }
+  .wall .cell span { display: block; font-size: 12px; color: #8a817a; margin-top: 2px; }
+  footer { margin-top: 36px; font-size: 12px; color: #b5aca4; }
+</style>
+</head>
+<body>
+  <h1>🐱 喵头像 mew-avatar</h1>
+  <p class="sub">输入任意名字，生成一只独一无二的小猫 —— 同一个名字，永远是同一只猫</p>
+
+  <div class="input-row">
+    <input id="name" placeholder="输入名字，比如：果冻" value="果冻">
+    <button id="dl">下载 SVG</button>
+  </div>
+
+  <div id="stage"></div>
+  <div id="catname"></div>
+
+  <h2>—— 猫猫墙（点一只换一只）——</h2>
+  <div class="wall" id="wall"></div>
+
+  <footer>mew-avatar · 零依赖 · MIT · 名字哈希决定一切基因</footer>
+
+<script src="./mew.js"></script>
+<script>
+  const input = document.getElementById("name");
+  const stage = document.getElementById("stage");
+  const catname = document.getElementById("catname");
+
+  function render() {
+    const n = input.value.trim() || "果冻";
+    stage.innerHTML = MewAvatar.generate(n, { size: 260 });
+    catname.textContent = "这是「" + n + "」的猫";
+  }
+  input.addEventListener("input", render);
+
+  document.getElementById("dl").addEventListener("click", function () {
+    const n = input.value.trim() || "果冻";
+    const blob = new Blob([MewAvatar.generate(n, { size: 480 })], { type: "image/svg+xml" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "mew-" + n + ".svg";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  const demos = ["果冻", "张三", "李四", "王五", "摸鱼大师", "测试工程师", "产品经理", "老板", "Claude", "Bug终结者"];
+  const wall = document.getElementById("wall");
+  demos.forEach(function (n) {
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    cell.innerHTML = MewAvatar.generate(n, { size: 84 }) + "<span>" + n + "</span>";
+    cell.addEventListener("click", function () { input.value = n; render(); });
+    wall.appendChild(cell);
+  });
+
+  render();
+</script>
+</body>
+</html>
